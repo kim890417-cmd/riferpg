@@ -19,3 +19,22 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+
+# Capacitor discovers plugin methods/annotations reflectively through the WebView bridge.
+# Plugin implementations also provide consumer rules; keep the runtime metadata explicit.
+-keepattributes RuntimeVisibleAnnotations,RuntimeInvisibleAnnotations,AnnotationDefault
+-keepclassmembers class * {
+    @android.webkit.JavascriptInterface <methods>;
+}
+-keep,allowoptimization @com.getcapacitor.annotation.CapacitorPlugin class com.godsaeng.todo.liferpg.GodsaengPlugin {
+    public <init>();
+    @com.getcapacitor.PluginMethod public <methods>;
+}
+
+# Keep the home-widget component identity stable across app updates.
+-keep,allowoptimization class com.godsaeng.todo.liferpg.TodoWidgetProvider {
+    public <init>();
+    public void onUpdate(...);
+    public void onReceive(...);
+    public void onAppWidgetOptionsChanged(...);
+}

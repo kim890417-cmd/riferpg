@@ -13,3 +13,7 @@ android/local.properties
 Thumbs.db
 *.local
 dist/
+# Local release artifacts, build tools, source backups and signing backups
+_작업자료/
+_보관/
+출시/

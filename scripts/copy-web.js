@@ -8,7 +8,7 @@ const www = path.join(root, 'www');
 fs.mkdirSync(www, { recursive: true });
 
 // single files
-['index.html', 'manifest.webmanifest', 'sw.js'].forEach(f => {
+['index.html', 'journal-preview.js', 'manifest.webmanifest', 'sw.js'].forEach(f => {
   fs.copyFileSync(path.join(root, f), path.join(www, f));
   console.log('✓ ' + f);
 });
@@ -22,7 +22,7 @@ function copyDir(src, dst) {
     else { fs.copyFileSync(s, d); console.log('✓ ' + path.relative(root, d)); }
   });
 }
-['icons', 'vendor', 'art', 'audio'].forEach(dir => {
+['icons', 'vendor', 'art', 'audio', 'js'].forEach(dir => {
   const src = path.join(root, dir);
   if (!fs.existsSync(src)) return;
   copyDir(src, path.join(www, dir));

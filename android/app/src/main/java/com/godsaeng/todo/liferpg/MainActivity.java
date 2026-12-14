@@ -17,6 +17,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     public void onCreate(Bundle savedInstanceState) {
+        registerPlugin(GodsaengPlugin.class);
         super.onCreate(savedInstanceState);
         WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
         View content = findViewById(android.R.id.content);
@@ -52,13 +53,16 @@ public class MainActivity extends BridgeActivity {
         });
     }
 
+    @Override
+    protected void onNewIntent(android.content.Intent intent) { super.onNewIntent(intent); setIntent(intent); }
+
     private void handleNativeExit() {
         if (doubleBackToExitPressedOnce) {
             finish();
             return;
         }
         this.doubleBackToExitPressedOnce = true;
-        Toast.makeText(this, "'뒤로' 버튼을 한 번 더 누르면 종료됩니다.", Toast.LENGTH_SHORT).show();
+        Toast.makeText(this, UiText.t(this, "'뒤로' 버튼을 한 번 더 누르면 종료됩니다."), Toast.LENGTH_SHORT).show();
         new Handler(Looper.getMainLooper()).postDelayed(() -> doubleBackToExitPressedOnce = false, 2000);
     }
 }

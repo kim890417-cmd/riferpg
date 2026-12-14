@@ -1,7 +1,9 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
-    <string name="app_name">갓생 투두: 인생 게임 할 일 계획 루틴 RPG</string>
-    <string name="title_activity_main">갓생 투두: 인생 게임 할 일 계획 루틴 RPG</string>
-    <string name="package_name">com.godsaeng.todo.liferpg</string>
-    <string name="custom_url_scheme">com.godsaeng.todo.liferpg</string>
+    <string name="app_name">Godsaeng: To-Do &amp; Habit RPG</string>
+    <string name="title_activity_main">Godsaeng: To-Do &amp; Habit RPG</string>
+    <string name="package_name" translatable="false">com.godsaeng.todo.liferpg</string>
+    <string name="custom_url_scheme" translatable="false">com.godsaeng.todo.liferpg</string>
+    <string name="widget_todo_description">View today’s tasks and upcoming backlog deadlines.</string>
+    <string name="widget_pomodoro_description">Pomodoro focus timer and today’s study time tracker.</string>
 </resources>

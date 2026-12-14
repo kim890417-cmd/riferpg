@@ -1,11 +1,37 @@
-name: Build Android App Bundle (.aab)
+name: Build & Deploy Android App Bundle (.aab)
 
 on:
   workflow_dispatch:
+    inputs:
+      track:
+        description: 'Google Play 트랙 (internal, alpha, beta, production)'
+        required: true
+        default: 'internal'
+        type: choice
+        options:
+          - internal
+          - alpha
+          - beta
+          - production
+      status:
+        description: '출시 상태 (completed=즉시 배포/제출, draft=임시저장)'
+        required: true
+        default: 'completed'
+        type: choice
+        options:
+          - completed
+          - draft
+      release_notes:
+        description: '한국어 업데이트 안내문 (선택)'
+        required: false
+        default: ''
+        type: string
   push:
     branches:
       - main
       - master
+    tags:
+      - 'v*'
 
 jobs:
   build:
@@ -41,16 +67,12 @@ jobs:
       - name: Install Android 36 SDK
         run: sdkmanager "platforms;android-36" "build-tools;35.0.0"
 
-      - name: Ensure Release Keystore Exists
+      - name: Verify Release Keystore Exists
         run: |
           if [ ! -f android/app/release-key.jks ]; then
-            keytool -genkeypair -v -keystore android/app/release-key.jks -alias godsaeng -keyalg RSA -keysize 2048 -validity 10000 -storepass godsaeng123! -keypass godsaeng123! -dname "CN=Godsaeng, OU=App, O=Godsaeng, L=Seoul, ST=Seoul, C=KR"
+            echo "ERROR: android/app/release-key.jks is missing. Never regenerate an upload keystore automatically."
+            exit 1
           fi
-
-      - name: Export PEM Certificate for Upload Key Reset
-        run: |
-          keytool -exportcert -rfc -keystore android/app/release-key.jks -alias godsaeng -file upload_certificate.pem -storepass godsaeng123!
-          keytool -list -v -keystore android/app/release-key.jks -storepass godsaeng123!
 
       - name: Make Gradlew Executable
         run: chmod +x android/gradlew
@@ -63,20 +85,19 @@ jobs:
       - name: Upload AAB Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: godsaeng-release-v1.5-aab
+          name: godsaeng-release-aab
           path: android/app/build/outputs/bundle/release/*.aab
           retention-days: 30
 
-      - name: Upload Keystore Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: godsaeng-release-keystore
-          path: android/app/release-key.jks
-          retention-days: 30
-
-      - name: Upload PEM Certificate Artifact
-        uses: actions/upload-artifact@v4
-        with:
-          name: godsaeng-upload-cert
-          path: upload_certificate.pem
-          retention-days: 30
+      - name: Upload AAB to Google Play Console
+        if: startsWith(github.ref, 'refs/tags/v') || github.event_name == 'workflow_dispatch'
+        env:
+          PLAY_SERVICE_ACCOUNT_JSON: ${{ secrets.PLAY_SERVICE_ACCOUNT_JSON }}
+          PACKAGE_NAME: com.godsaeng.todo.liferpg
+          PLAY_TRACK: ${{ inputs.track || 'internal' }}
+          PLAY_STATUS: ${{ inputs.status || 'completed' }}
+          RELEASE_NOTES_KO: ${{ inputs.release_notes || '' }}
+          AAB_PATTERN: android/app/build/outputs/bundle/release/*.aab
+        run: |
+          python3 -m pip install --quiet google-api-python-client google-auth
+          python3 scripts/upload_play.py

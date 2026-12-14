@@ -1,10 +1,10 @@
 // LIFE RPG service worker — makes the app installable and offline-capable.
 // Bump CACHE when you change cached assets to force an update.
-const CACHE = 'liferpg-v7';
+const CACHE = 'liferpg-v22-traditional';
 // 계급 일러스트(art/*.webp)는 런타임 fetch 캐싱으로 저장됨 — 파일이 아직 없을 수 있어
 // ASSETS(addAll)에는 넣지 않는다 (없는 파일이 있으면 설치가 통째로 실패하므로).
 const ASSETS = [
-  './', './index.html', './manifest.webmanifest',
+  './', './index.html', './manifest.webmanifest', './js/i18n.js', './js/sync-core.js', './js/sync-widget.js',
   './vendor/tailwind.js', './vendor/orbitron.woff2',
   './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'
 ];
